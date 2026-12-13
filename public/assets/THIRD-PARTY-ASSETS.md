@@ -2,6 +2,18 @@
 
 Retrieved 2026-12-12 for the 3D Interactive apartment viewer prototype.
 
+## Original Canopy House concept demo
+
+Added 2026-12-13. The app uses no Omnya Lab source code, logos, trademarks, tower renders, or interior imagery.
+
+- Tower massing, floor bands, podium, site trees, and room scenes are generated at runtime from original Three.js geometry in `src/features/building-viewer/components/CanopyScene.jsx`.
+- Conceptual floor-plan drawing and destination markers are authored as original SVG/HTML/CSS in `src/features/building-viewer/components/CanopyPanels.jsx`.
+- The 92-level count, 336 m height, five collection ranges, room/home labels, and all spatial and sales-like content are illustrative reference-demo values in `src/features/buildings/data/canopyHouse.js`; they are not verified property facts or availability.
+- No third-party tower or interior asset files are imported. No font binaries are bundled.
+- The room scenes are stylized procedural 3D concepts and do not depict a constructed residence.
+- Daylight/evening controls change Three.js scene colors and light intensity. The room view is navigable by drag/swipe; its angle display follows the orbit control.
+- The viewing CTA opens an in-app disclosure only; it does not submit a real request.
+
 ## Innerscene — four-storey walk-up apartment block
 
 Source collection pages:

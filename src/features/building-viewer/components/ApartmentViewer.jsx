@@ -1,8 +1,7 @@
 import { Component, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Canvas, useLoader, useThree } from '@react-three/fiber';
-import { Box3, DoubleSide, Vector3 } from 'three';
+import { Box3, DoubleSide, MathUtils, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import './viewer.css';
 
 class SceneErrorBoundary extends Component {
@@ -24,25 +23,51 @@ function CameraControls() {
   const { camera, gl } = useThree();
 
   useEffect(() => {
-    const controls = new OrbitControls(camera, gl.domElement);
-    controls.target.set(0, 0.4, 0);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.075;
-    controls.minDistance = 18;
-    controls.maxDistance = 42;
-    controls.maxPolarAngle = Math.PI * 0.49;
-    controls.update();
-
-    const reset = () => {
-      camera.position.set(25, 17, 25);
-      controls.target.set(0, 0.4, 0);
-      controls.update();
+    const canvas = gl.domElement;
+    const target = new Vector3(0, 0.4, 0);
+    const offset = camera.position.clone().sub(target);
+    const orbit = { theta: Math.atan2(offset.x, offset.z), phi: Math.acos(MathUtils.clamp(offset.y / offset.length(), -1, 1)), distance: offset.length() };
+    const pointers = new Map();
+    let pinchSpan = 0;
+    const zoomBy = (factor) => { orbit.distance = MathUtils.clamp(orbit.distance * factor, 18, 42); };
+    const point = (event) => pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const update = () => {
+      camera.position.setFromSphericalCoords(orbit.distance, orbit.phi, orbit.theta).add(target);
+      camera.lookAt(target);
     };
+    const down = (event) => {
+      canvas.setPointerCapture?.(event.pointerId); point(event);
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinchSpan = Math.hypot(a.x - b.x, a.y - b.y); }
+    };
+    const move = (event) => {
+      const previous = pointers.get(event.pointerId);
+      if (!previous) return;
+      const dx = event.clientX - previous.x; const dy = event.clientY - previous.y;
+      if (pointers.size > 1) {
+        point(event); const [a, b] = [...pointers.values()]; const span = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchSpan > 0 && span > 0) zoomBy(pinchSpan / span); pinchSpan = span;
+      } else {
+        orbit.theta -= dx * 0.006;
+        orbit.phi = MathUtils.clamp(orbit.phi + dy * 0.005, 0.12, Math.PI * 0.49);
+        point(event);
+      }
+      update(); event.preventDefault();
+    };
+    const up = (event) => { pointers.delete(event.pointerId); if (pointers.size < 2) pinchSpan = 0; };
+    const wheel = (event) => { event.preventDefault(); zoomBy(event.deltaY > 0 ? 1.08 : 0.92); update(); };
+    const reset = () => {
+      camera.position.set(25, 17, 25); orbit.theta = Math.atan2(25, 25); orbit.phi = Math.acos(16.6 / camera.position.clone().sub(target).length()); orbit.distance = camera.position.distanceTo(target); update();
+    };
+    canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('wheel', wheel, { passive: false });
     window.addEventListener('viewer:reset', reset);
 
     return () => {
+      canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
+      canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up);
+      canvas.removeEventListener('wheel', wheel);
       window.removeEventListener('viewer:reset', reset);
-      controls.dispose();
     };
   }, [camera, gl]);
 

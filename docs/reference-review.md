@@ -5,6 +5,7 @@
 - Three supplied screen recordings from 12 December 2026, reviewed across their full durations. They show mobile-screen captures of Omnya Lab demos and social posts; the social app chrome is not part of the viewer design.
 - [Omnya Lab homepage](https://www.omnyalab.com/), including its selected-work summaries and stated product proposition.
 - [Burj Al Waha demo](https://www.omnyalab.com/demo/burj-al-waha/). In this review session, it remained at “LOADING THE TOWER 0%” after one reload, so its live controls could not be independently operated. The interaction audit below is grounded in the supplied recordings.
+- [Alta Selva demo](https://www.omnyalab.com/demo/alta-selva/), inspected live on 2026-12-13. The initial screen showed the three modes, 92 / 336 m / five collection facts, and a grouped floor picker in its accessibility tree. The picker opened after its transition completed. Its hero render was reference evidence only; no third-party artwork was reused.
 
 ## What the recordings show
 
@@ -57,3 +58,7 @@ Use real project data as the authority for geometry, level IDs, unit IDs, dimens
 ## Prototype acceptance boundary
 
 For the current generic sample, demonstrate reliable exterior orbit, selection of all four floors, correct matching of each floor plan, and clear sample-only disclosure. Do not claim code compliance, measured accuracy, real availability, interior walkability, or equivalence to Omnya Lab’s property-specific demos. The production behavior above is a target, not a claim about features already implemented.
+
+## Canopy House demo implementation
+
+The new demo uses the reference sequence and five named level collections while maintaining an original identity. Its tower and room geometry and conceptual plans are authored in-repository. The tower dimensions, floor data, home names, room records, layouts, and room scenes are marked illustrative. The viewing CTA stays in-app and does not imply a real booking. The generic Cedar Court / CC0 apartment prototype remains available as a separate experience.
