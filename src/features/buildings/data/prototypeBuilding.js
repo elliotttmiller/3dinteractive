@@ -28,8 +28,8 @@ export const prototypeBuilding = {
   sourceModelBounds: [20.36, 14.36, 13.21],
   levelHeight: 3,
   assets: {
-    model: '/assets/models/apartment-walkup-4storey.glb',
-    floorPlans: '/assets/floor-plans/rendered',
+    model: `${import.meta.env.BASE_URL}assets/models/apartment-walkup-4storey.glb`,
+    floorPlans: `${import.meta.env.BASE_URL}assets/floor-plans/rendered`,
   },
   floors: [1, 2, 3, 4].map((number) => ({
     id: `level-${number}`,

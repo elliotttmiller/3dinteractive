@@ -29,7 +29,7 @@ function buildFloor(number) {
       name: number === 92 && room.key === 'pool' ? 'Rooftop pool' : room.name,
       id: `${unitId}-${room.key}`,
       number: String(index + 1).padStart(2, '0'),
-      image: `/assets/rooms/${layoutId}-${room.key}.webp`,
+      image: `${import.meta.env.BASE_URL}assets/rooms/${layoutId}-${room.key}.webp`,
     })),
   };
 }

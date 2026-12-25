@@ -13,6 +13,15 @@ npm run build
 npm run preview
 ```
 
+## Deploy (GitHub Pages)
+
+The site is the built `dist/` folder on the `gh-pages` branch. To publish an update:
+
+```bash
+npm run build && touch dist/.nojekyll
+cd dist && git init -q -b gh-pages && git add -A && git commit -qm "Deploy" && git push -f https://github.com/elliotttmiller/3dinteractive gh-pages && rm -rf .git
+```
+
 ## Project structure
 
 ```text
