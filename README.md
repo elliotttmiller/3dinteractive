@@ -9,6 +9,7 @@ Requirements: Node.js 22.12+ and npm.
 ```bash
 npm ci
 npm run dev
+npm run typecheck
 npm run build
 npm run preview
 ```
@@ -26,9 +27,13 @@ cd dist && git init -q -b gh-pages && git add -A && git commit -qm "Deploy" && g
 
 ```text
 src/
-  app/                         App composition and page shell
-  features/building-viewer/    3D scenes (scene/), panels and the sample viewer (components/)
-  features/buildings/data/     Normalized tower and apartment records
+  app/                         App shell, WebGL fallback and error boundary
+  domain/                      Typed tower, collection, floor, room and layout records
+  state/                       Viewer store (zustand) and hash deep links
+  scene/                       3D renderer: tower, units, landscape, atmosphere, camera, effects
+  ui/                          Panels and viewer controls
+  features/building-viewer/    The separate four-storey sample viewer
+  features/buildings/data/     The sample viewer's records
   shared/styles/               Global design tokens and resets
 public/assets/
   models/                      Licensed sample apartment GLB
@@ -38,6 +43,13 @@ public/assets/
 docs/                          Architecture, assets, reference review, roadmap
 scripts/                       Repeatable asset processing
 ```
+
+## Viewer features
+
+- Physically based rendering with a time-of-day sky, image-based lighting, soft shadows, ambient occlusion and bloom.
+- Instanced tower and forest geometry and merged room geometry. Frames are drawn only when something changes.
+- High detail and battery saver modes (`?quality=high` or `?quality=low`).
+- Shareable links for every view, for example `#/residences/58/room/living`, with working browser back.
 
 ## Known issue
 

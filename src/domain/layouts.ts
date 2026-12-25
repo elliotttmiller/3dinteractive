@@ -7,11 +7,41 @@
  * `view` is the camera position [x, z] and opening heading in degrees
  * (0 = north, 90 = east). Furniture is [type, x, z, rotationDegrees].
  */
-const room = (key, name, type, caption, bounds, view, furniture, extra = {}) => ({
-  key, name, type, caption, bounds, view, furniture, outdoor: false, floor: 'oak', ...extra,
-});
+export type LayoutId = 'residence' | 'penthouse' | 'arrival';
+export type FloorFinish = 'oak' | 'walnut' | 'stone' | 'deck' | 'paving';
+export type FurnitureType =
+  | 'rug' | 'sofa' | 'armchair' | 'coffee' | 'console' | 'lamp' | 'bed' | 'nightstand' | 'bath' | 'dining' | 'counter'
+  | 'plant' | 'tree' | 'planter' | 'lounger' | 'pool' | 'firepit' | 'piano' | 'reception' | 'bench' | 'fountain' | 'car';
+/** [type, x, z, rotation in degrees] */
+export type Placement = [FurnitureType, number, number, number];
+/** [x, z, width, depth], measured from the north-west corner */
+export type Bounds = [number, number, number, number];
 
-export const layouts = {
+export interface RoomTemplate {
+  key: string;
+  name: string;
+  type: string;
+  caption: string;
+  bounds: Bounds;
+  view: { at: [number, number]; heading: number };
+  furniture: Placement[];
+  outdoor: boolean;
+  floor: FloorFinish;
+}
+
+export interface Layout {
+  id: LayoutId;
+  title: string;
+  rooms: RoomTemplate[];
+  hall: Bounds[];
+}
+
+const room = (
+  key: string, name: string, type: string, caption: string, bounds: Bounds, view: RoomTemplate['view'],
+  furniture: Placement[], extra: Partial<Pick<RoomTemplate, 'outdoor' | 'floor'>> = {},
+): RoomTemplate => ({ key, name, type, caption, bounds, view, furniture, outdoor: false, floor: 'oak', ...extra });
+
+export const layouts: Record<LayoutId, Layout> = {
   residence: {
     id: 'residence',
     title: 'Residence plan',

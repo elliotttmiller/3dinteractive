@@ -6,19 +6,26 @@ The app contains two isolated experiences: the original generic four-storey apar
 
 ## Runtime boundaries
 
-- `src/app` owns project selection, mode/floor/room/camera-view state, prototype contact behavior, and scene composition.
-- `src/features/building-viewer` owns the 3D canvases, procedural tower and room scenes, camera controls, loading/error states, and plan presentation.
-- `src/features/buildings/data` owns separate generic apartment and illustrative tower records. Components receive stable data records; identity is never inferred from mesh names.
-- `public/assets` stores the retained versioned apartment model and CAD sources and their web-ready plan derivatives. `docs` records their rights and checksums.
-- `scripts` contains repeatable asset conversion tools.
+- `src/domain` holds typed tower, collection, floor, room and layout records. It has no React or Three.js dependency.
+- `src/state` holds the viewer state (zustand) and maps it to and from the URL hash.
+- `src/scene` is the Three.js / React Three Fiber renderer. It is lazy-loaded, so the app shell does not include Three.js.
+- `src/ui` and `src/app` are the DOM interface, fallbacks and composition.
+- `src/features/building-viewer` is the separate four-storey sample viewer, still in JavaScript.
 
 ## Data flow
 
-`building → modes → collections → floors → unit → rooms → image`. `layouts.js` holds each conceptual layout (room bounds, furniture, room camera). The 2D plan, 3D cutaway, room view, markers and card images all come from those records, so a selection always resolves to one record. Rooms get stable IDs per unit; identity is never read from mesh names.
+`building → modes → collections → floors → unit → rooms → image`. `domain/layouts.ts` holds each conceptual layout (room bounds, furniture, room camera). The 2D plan, 3D cutaway, room view, markers and card images all come from those records, so a selection always resolves to one record. Rooms get stable IDs per unit; identity is never read from mesh names.
 
-`App.jsx` holds mode, screen (`building → zone → plan → destination → room`), floor, room and lighting. `zone` highlights the floor on the tower before opening its plan. `scene/CameraRig.jsx` frames each view inside the screen area not covered by panels and positions the HTML markers over their rooms.
+The screen flows `building → zone → plan → destination → room`. `zone` highlights the floor on the tower before opening its plan. `scene/CameraDirector.tsx` frames each view inside the area not covered by panels.
 
-The scene is lazy-loaded. If WebGL is missing, the scene throws, or the context is lost, floors, 2D plans and room images remain usable.
+## Rendering
+
+- Repeated facade parts and trees are instanced; unit geometry is merged per material.
+- The canvas renders on demand, so an idle view draws nothing.
+- The quality tier sets pixel ratio, shadow map size, tree density and post-processing.
+- The renderer targets WebGL 2.
+
+If WebGL is missing, the scene throws, or the context is lost, floors, 2D plans and room images remain usable.
 
 Cedar Court is an independent sample record with its own viewer.
 

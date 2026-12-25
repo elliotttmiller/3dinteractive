@@ -6,6 +6,8 @@ export default defineConfig({
   // Relative URLs so the build works at a domain root or under /3dinteractive/ on GitHub Pages.
   base: './',
   build: {
+    // three.js is one large chunk, loaded only when a 3D view is first needed.
+    chunkSizeWarningLimit: 1000,
     target: 'es2022',
     assetsInlineLimit: 0,
   },

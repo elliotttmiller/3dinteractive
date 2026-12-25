@@ -14,17 +14,17 @@ Added 2026-12-13, rebuilt 2026-12-24. No Omnya Lab source code, logos, trademark
 
 | Repository file | SHA-256 |
 |---|---|
-| `rooms/arrival-court.webp` | `dd4412d4e15efdd047dd96a189eebced3e4c9ab8c8deef4ed889da3d7eaa6376` |
-| `rooms/arrival-garden-room.webp` | `9cc78478ccd097a808778d44f0ba4e4f59664192296099c4133373ad1e6075be` |
-| `rooms/arrival-lobby.webp` | `16d89d33bb6a919ecbec110f9df95dc07a78fd256ea726f6ddb3fc4b2e48c145` |
-| `rooms/penthouse-lounge.webp` | `6da40dd3d0b1f539d8170c3f682212d3695a3406e0f0cc5073cb166af02ec90a` |
-| `rooms/penthouse-pool.webp` | `b38f80ac72452f5495d237c4c9e97da68763630e70ff42cff9017d09a928f78f` |
-| `rooms/penthouse-suite.webp` | `d7e6b0fc65f7a3d9b7edb50149716dff86b5fc41fcbc93e5988ec37f8f6fe059` |
-| `rooms/penthouse-terrace.webp` | `db7bdc2b9af3ce0361074d4cfff10f88b3c65a0ead94164495aee73c43f769ee` |
-| `rooms/residence-dining.webp` | `8b64479f797a2ff4bffe00f49a4d29e2bc24a2308a5db2e2f71e32a1625fcf5c` |
-| `rooms/residence-living.webp` | `5414f0edbfceb0ad2461023acaade4531361ce51dfc524088df178e7c6cd370d` |
-| `rooms/residence-suite.webp` | `2e125db6c9f2a1517b97104d262eecd3a573691a42ba2fb2338b2294e389fef8` |
-| `rooms/residence-terrace.webp` | `6ad891d1c0fc33084b17fb4be0876bb90aed1fb042f375f5201098a7511efe52` |
+| `rooms/arrival-court.webp` | `3d2e78c7f095642bc1f4c050ff721f7019cb63f347f88b335598a0125e9753eb` |
+| `rooms/arrival-garden-room.webp` | `0bf5f695ac51f828cbd1f8105e3a603f2c3d6b52308f78c01715b7fa8a177366` |
+| `rooms/arrival-lobby.webp` | `d21deea6837960a92a4fc6bb8bd6f2055947023b9daf5a218eff5c02d7b1167f` |
+| `rooms/penthouse-lounge.webp` | `f0b5537c2f6e338278628c62a03d4f7dc6d3434712fd3c4bf72a6e70abe7b11d` |
+| `rooms/penthouse-pool.webp` | `20b93fac9cd7f7be7fedc9432ee3df29f6f6346eba435be8bd47610385f257e9` |
+| `rooms/penthouse-suite.webp` | `542ee1c8f3d7becd9852e1ddee8c4fc86550d86a5c1cefdfe08224aa636f16a1` |
+| `rooms/penthouse-terrace.webp` | `3e947f432a7a7f5e1a8192461e58a08fe049490227b27969fdb3315873f7a0bf` |
+| `rooms/residence-dining.webp` | `3d7a62fdedbca30147aaa02e7a1c4235d5e1947471012e5cef435b2d9a5ad5f0` |
+| `rooms/residence-living.webp` | `1608e5e68a90ab01d47a3f0316f83c2f19b98471d2c3c59f32826c82f416b82c` |
+| `rooms/residence-suite.webp` | `94d6dae10604cb2a4882a152b5c53530c0e00af611659718d2d438e7c263fc7e` |
+| `rooms/residence-terrace.webp` | `c088bc1179a39ce73cb20b895fb6f19c2a006124088148ec3f0d052d87b86c77` |
 
 ## Damaged Innerscene files (found 2026-12-24)
 
