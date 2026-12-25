@@ -74,6 +74,32 @@ function CameraControls() {
   return null;
 }
 
+/** Generic 20 × 14 m, four-storey massing, drawn only while the sourced GLB is unreadable. */
+function StandInModel({ selectedFloor, onReady }) {
+  useEffect(() => onReady(), [onReady]);
+  return (
+    <group position={[0, -6, 0]}>
+      {[1, 2, 3, 4].map((n) => (
+        <group key={n} position={[0, (n - 0.5) * 3, 0]}>
+          <mesh><boxGeometry args={[20, 2.75, 14]} /><meshStandardMaterial color={n === selectedFloor.number ? '#6f92ff' : '#d9d3c7'} /></mesh>
+          {[-7.5, -4.5, -1.5, 1.5, 4.5, 7.5].flatMap((x) => [7.02, -7.02].map((z) => (
+            <mesh key={`${x}${z}`} position={[x, 0, z]}><boxGeometry args={[1.6, 1.5, 0.08]} /><meshStandardMaterial color="#4c6478" metalness={0.4} roughness={0.2} /></mesh>
+          )))}
+        </group>
+      ))}
+      <mesh position={[0, 12.2, 0]}><boxGeometry args={[20.4, 0.4, 14.4]} /><meshStandardMaterial color="#6b6f76" /></mesh>
+    </group>
+  );
+}
+
+/** A binary glTF starts with the ASCII bytes "glTF". */
+async function isReadableGlb(url) {
+  const response = await fetch(url);
+  if (!response.ok) return false;
+  const head = new Uint8Array(await response.arrayBuffer(), 0, 4);
+  return String.fromCharCode(...head) === 'glTF';
+}
+
 function BuildingModel({ modelUrl, selectedFloor, onReady }) {
   const gltf = useLoader(GLTFLoader, modelUrl);
   const model = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
@@ -102,7 +128,13 @@ function BuildingModel({ modelUrl, selectedFloor, onReady }) {
 
 export default function ApartmentViewer({ modelUrl, selectedFloor }) {
   const [loaded, setLoaded] = useState(false);
+  const [source, setSource] = useState('checking');
   const handleReady = useCallback(() => setLoaded(true), []);
+  useEffect(() => {
+    let live = true;
+    isReadableGlb(modelUrl).catch(() => false).then((ok) => { if (live) setSource(ok ? 'glb' : 'stand-in'); });
+    return () => { live = false; };
+  }, [modelUrl]);
 
   return (
     <SceneErrorBoundary>
@@ -120,9 +152,11 @@ export default function ApartmentViewer({ modelUrl, selectedFloor }) {
         <directionalLight position={[18, 28, 14]} intensity={2.2} castShadow />
         <CameraControls />
         <Suspense fallback={null}>
-          <BuildingModel modelUrl={modelUrl} selectedFloor={selectedFloor} onReady={handleReady} />
+          {source === 'glb' && <BuildingModel modelUrl={modelUrl} selectedFloor={selectedFloor} onReady={handleReady} />}
+          {source === 'stand-in' && <StandInModel selectedFloor={selectedFloor} onReady={handleReady} />}
         </Suspense>
       </Canvas>
+      {source === 'stand-in' && <p className="viewer-standin" role="status">Stand-in massing: the sourced model file is damaged.</p>}
       {!loaded && <div className="viewer-loading" role="status"><span className="loading-mark" />Loading building model…</div>}
     </SceneErrorBoundary>
   );

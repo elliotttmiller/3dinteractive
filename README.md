@@ -1,6 +1,6 @@
 # 3D Interactive
 
-A responsive, scene-first residential building viewer. The default experience is **Canopy House**, an original illustrative 92-level tower demo with interactive collection and floor selection, data-linked conceptual plans, room destinations, and rotatable procedural room scenes. A separate generic four-storey apartment prototype remains available from the top navigation.
+A responsive, scene-first residential building viewer. The default experience is **Canopy House**, an original illustrative 92-level tower demo with interactive collection and floor selection, a 3D furnished cutaway (or 2D plan) with numbered rooms, and walk-around room views built from the same layout data. A separate generic four-storey apartment prototype remains available from the top navigation.
 
 ## Run locally
 
@@ -18,21 +18,26 @@ npm run preview
 ```text
 src/
   app/                         App composition and page shell
-  features/building-viewer/    Procedural scenes, plans, controls and sample viewer
+  features/building-viewer/    3D scenes (scene/), panels and the sample viewer (components/)
   features/buildings/data/     Normalized tower and apartment records
   shared/styles/               Global design tokens and resets
 public/assets/
   models/                      Licensed sample apartment GLB
   floor-plans/source/          Original sample CAD plans
   floor-plans/rendered/        Generated SVG previews
+  rooms/                       Room card images captured from the app scenes
 docs/                          Architecture, assets, reference review, roadmap
 scripts/                       Repeatable asset processing
 ```
 
+## Known issue
+
+The four-storey sample's GLB and level plans are damaged in the repository. The sample shows a labelled stand-in until they are restored; see the [asset register](public/assets/THIRD-PARTY-ASSETS.md).
+
 ## Prototype boundaries
 
 - Canopy House's 92 levels, 336 m height, five collection ranges, home labels, layouts, and room descriptions are illustrative demo content, not verified property facts.
-- Its tower and room scenes and floor-plan artwork are original procedural geometry and authored SVG/HTML/CSS, not licensed tower renders or measured architecture.
+- Its tower and room scenes and floor-plan artwork are original procedural geometry and data-driven plans, not licensed tower renders or measured architecture.
 - The viewing CTA opens a local prototype notice. It does not send or store a booking request.
 - The secondary Cedar Court experience uses the generic four-storey exterior model and sample floor plans. It is separate from Canopy House and is not a 92-level tower or an interior model.
 - Third-party asset sources, license terms, modifications, and checksums are recorded in [`public/assets/THIRD-PARTY-ASSETS.md`](public/assets/THIRD-PARTY-ASSETS.md).

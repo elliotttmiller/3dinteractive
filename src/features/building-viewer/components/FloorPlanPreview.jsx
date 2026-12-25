@@ -1,17 +1,19 @@
+import { useState } from 'react';
+
 export default function FloorPlanPreview({ floor }) {
+  const [failedAsset, setFailedAsset] = useState(null);
   return (
     <figure className="plan-preview">
       <div className="plan-artboard">
-        <img
+        {failedAsset === floor.planAsset ? <p className="plan-missing" role="status">This plan file is damaged in the repository and needs to be restored from its source.</p> : <img
           key={floor.planAsset}
           src={`/assets/floor-plans/rendered/${floor.planAsset}`}
           alt={`Architectural floor plan for ${floor.label.toLowerCase()}`}
-          loading="lazy"
-        />
+          onError={() => setFailedAsset(floor.planAsset)}
+        />}
       </div>
       <figcaption>
         <span>Plan preview <span className="footer-separator">·</span> {floor.units.length} sample homes</span>
-        <span className="zoom-hint">Scroll to inspect</span>
       </figcaption>
     </figure>
   );

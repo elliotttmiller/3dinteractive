@@ -62,3 +62,7 @@ For the current generic sample, demonstrate reliable exterior orbit, selection o
 ## Canopy House demo implementation
 
 The new demo uses the reference sequence and five named level collections while maintaining an original identity. Its tower and room geometry and conceptual plans are authored in-repository. The tower dimensions, floor data, home names, room records, layouts, and room scenes are marked illustrative. The viewing CTA stays in-app and does not imply a real booking. The generic Cedar Court / CC0 apartment prototype remains available as a separate experience.
+
+## 2026-12-24 revision
+
+The 13 December build never rendered its 3D scene (`ReferenceError: night is not defined`), although `npm run build` passed. The viewer layer was rebuilt. The live Alta Selva page could not be reached in this revision, so the recording and inspection notes above remain the reference evidence.

@@ -1,57 +1,61 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getRepresentativeFloors } from '../../buildings/data/canopyHouse.js';
+import { layouts } from '../../buildings/data/layouts.js';
 
-export function FloorChooser({ collections, selectedFloor, onSelectFloor, onSelectCollection, onClose }) {
-  const [expanded, setExpanded] = useState(() => new Set([selectedFloor.collectionId]));
-  const [showAll, setShowAll] = useState(() => new Set());
-  function toggleCollection(id) {
-    setExpanded((current) => {
-      const next = new Set(current);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  }
-  function chooseFloor(number) {
-    onSelectFloor(number);
-    onClose();
-  }
+function SheetHeading({ kicker, title, closeLabel, onClose }) {
+  return <div className="sheet-heading">
+    <div><p className="kicker">{kicker}</p><h2>{title}</h2></div>
+    <button className="icon-button" type="button" aria-label={closeLabel} onClick={onClose}>×</button>
+  </div>;
+}
+
+/** Image with a readable fallback, so one missing file never leaves a hole. */
+export function RoomImage({ room, className }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [room.image]);
+  if (failed) return <span className={`${className} image-missing`}>Preview unavailable</span>;
+  return <img className={className} src={room.image} alt={`Illustrative render of the ${room.name.toLowerCase()} concept`} loading="lazy" width="640" height="400" onError={() => setFailed(true)} />;
+}
+
+export function FloorChooser({ collections, floor, onSelectFloor, onSelectCollection, onClose }) {
+  const [open, setOpen] = useState(floor.collectionId);
+  const [showAll, setShowAll] = useState(null);
+  const ref = useRef(null);
+  useEffect(() => { ref.current?.querySelector('.icon-button')?.focus(); }, []);
+
   return (
-    <section className="canopy-sheet floor-sheet" aria-label="Choose a floor">
-      <div className="sheet-heading">
-        <div><p className="canopy-kicker">BUILDING LEVELS</p><h2>Choose a floor</h2></div>
-        <button className="icon-button" type="button" aria-label="Close floor list" onClick={onClose}>×</button>
-      </div>
-      <p className="sheet-caption">Illustrative tower demo · {String(selectedFloor.number).padStart(2, '0')} selected</p>
+    <section className="sheet floor-sheet" aria-label="Choose a floor" ref={ref}>
+      <SheetHeading kicker="ILLUSTRATIVE TOWER · 92 LEVELS" title="Choose a floor" closeLabel="Close floor list" onClose={onClose} />
       <div className="collection-list">
         {[...collections].reverse().map((collection) => {
-          const active = selectedFloor.collectionId === collection.id;
-          const isOpen = expanded.has(collection.id);
-          const representatives = getRepresentativeFloors(collection);
-          const showEveryFloor = showAll.has(collection.id);
-          const representativeSet = new Set(representatives);
-          const remainingRanges = [];
-          for (let number = collection.max; number >= collection.min;) {
-            if (representativeSet.has(number)) { number -= 1; continue; }
-            const high = number;
-            while (number >= collection.min && !representativeSet.has(number)) number -= 1;
-            const low = number + 1;
-            remainingRanges.push({ high, low, count: high - low + 1 });
-          }
-          const floors = showEveryFloor
+          const isOpen = open === collection.id;
+          const all = showAll === collection.id;
+          const floors = all
             ? Array.from({ length: collection.max - collection.min + 1 }, (_, i) => collection.max - i)
-            : representatives;
+            : getRepresentativeFloors(collection);
+          const rows = [];
+          floors.forEach((number, i) => {
+            rows.push({ number });
+            const next = floors[i + 1];
+            if (next !== undefined && number - next > 1) rows.push({ high: number - 1, low: next + 1 });
+          });
           return (
-            <div className={`collection-group${active ? ' is-active' : ''}`} key={collection.id}>
-              <button className="collection-head" type="button" aria-expanded={isOpen} onClick={() => { if (!active) onSelectCollection(collection); toggleCollection(collection.id); }}>
-                <span className="collection-swatch" style={{ '--collection-color': collection.color }} />
-                <span><strong>{collection.name}</strong><small>Levels {collection.min}–{collection.max}</small></span>
-                <span className="collection-chevron" aria-hidden="true">{isOpen ? '−' : '+'}</span>
+            <div className={`collection${floor.collectionId === collection.id ? ' is-active' : ''}`} key={collection.id} style={{ '--zone': collection.color }}>
+              <button className="collection-head" type="button" aria-expanded={isOpen} onClick={() => { setOpen(isOpen ? null : collection.id); if (!isOpen) onSelectCollection(collection); }}>
+                <i className="swatch" />
+                <span><strong>{collection.name}</strong><small>Floors {collection.min}–{collection.max}</small></span>
+                <b aria-hidden="true">{isOpen ? '−' : '+'}</b>
               </button>
-              {isOpen && <div className="collection-floors">
-                {floors.map((number) => <button key={number} className={`collection-floor${selectedFloor.number === number ? ' is-selected' : ''}`} type="button" aria-pressed={selectedFloor.number === number} onClick={() => chooseFloor(number)}>
-                  <span>Floor {number}</span><small>{number === 92 ? 'Crown home' : number === 1 ? 'Arrival' : collection.name === 'Penthouses' ? 'Penthouse level' : 'Residence level'}</small>
-                </button>)}
-                {!showEveryFloor && remainingRanges.map((range) => <button key={`${range.high}-${range.low}`} className="show-more-floors" type="button" aria-label={`Expand remaining levels ${range.high} through ${range.low}`} onClick={() => setShowAll((current) => new Set(current).add(collection.id))}><span>Levels {range.high}–{range.low} · {range.count} more floors</span><span aria-hidden="true">↗</span></button>)}
+              {isOpen && <div className="collection-rows">
+                {rows.map((row) => row.number ? (
+                  <button key={row.number} type="button" className={`floor-row${floor.number === row.number ? ' is-selected' : ''}`} aria-pressed={floor.number === row.number} onClick={() => onSelectFloor(row.number)}>
+                    <span>Floor {row.number}</span><small>{row.number === 92 ? 'Crown home' : row.number === 1 ? 'Arrival' : 'View plan'}</small>
+                  </button>
+                ) : (
+                  <button key={`${row.high}-${row.low}`} type="button" className="range-row" onClick={() => setShowAll(collection.id)}>
+                    <span>{row.high === row.low ? `Floor ${row.low}` : `Floors ${row.low}–${row.high}`}</span><small>Show all</small>
+                  </button>
+                ))}
               </div>}
             </div>
           );
@@ -61,69 +65,99 @@ export function FloorChooser({ collections, selectedFloor, onSelectFloor, onSele
   );
 }
 
-function PlanArtwork({ rooms, selectedRoom, onSelectRoom }) {
+/** 2D plan drawn from the same layout record as the 3D model. */
+export function PlanDrawing({ floor, roomId, onSelectRoom }) {
+  const layout = layouts[floor.layoutId];
+  const boxes = [...floor.rooms.map((r) => r.bounds), ...layout.hall];
+  const minX = Math.min(...boxes.map((b) => b[0])) - 0.4;
+  const minZ = Math.min(...boxes.map((b) => b[1])) - 0.4;
+  const width = Math.max(...boxes.map((b) => b[0] + b[2])) + 0.4 - minX;
+  const depth = Math.max(...boxes.map((b) => b[1] + b[3])) + 0.4 - minZ;
   return (
-    <div className="plan-artwork" aria-label="Illustrative floor plan with linked destinations">
-      <svg className="plan-drawing" viewBox="0 0 100 100" role="img" aria-labelledby="plan-title plan-desc">
-        <title id="plan-title">Illustrative residence floor plan</title>
-        <desc id="plan-desc">A not-to-scale conceptual layout. Numbered controls identify the listed rooms.</desc>
-        <rect x="7" y="8" width="86" height="84" rx="2" className="plan-outline" />
-        <rect x="8" y="9" width="84" height="18" className="plan-terrace" />
-        <line x1="50" y1="27" x2="50" y2="91" className="plan-wall" />
-        <line x1="8" y1="50" x2="92" y2="50" className="plan-wall" />
-        <rect x="12" y="32" width="29" height="10" rx="1" className="plan-furniture" />
-        <rect x="58" y="33" width="27" height="12" rx="1" className="plan-furniture" />
-        <rect x="18" y="58" width="18" height="18" rx="1" className="plan-furniture" />
-        <rect x="64" y="59" width="18" height="18" rx="1" className="plan-furniture" />
-        <path d="M44 27v7m0 10v6M50 46h7m7 0h9" className="plan-door" />
-        <path d="M39 8v3m0 12v4M65 8v3m0 12v4" className="plan-window" />
+    <div className="plan-drawing" style={{ aspectRatio: `${width} / ${depth}` }}>
+      <svg viewBox={`${minX} ${minZ} ${width} ${depth}`} aria-hidden="true">
+        {layout.hall.map(([x, z, w, d]) => <rect key={`${x}${z}`} x={x} y={z} width={w} height={d} className="plan-hall" />)}
+        {floor.rooms.map((room) => {
+          const [x, z, w, d] = room.bounds;
+          return <g key={room.id}>
+            <rect x={x} y={z} width={w} height={d} className={`plan-room${room.outdoor ? ' is-outdoor' : ''}${room.id === roomId ? ' is-selected' : ''}`} />
+            {room.furniture.filter(([type]) => type !== 'rug').map(([type, fx, fz], i) => <circle key={`${type}${i}`} cx={fx} cy={fz} r={type === 'pool' ? 1.5 : type === 'bed' || type === 'sofa' || type === 'dining' ? 0.8 : 0.35} className="plan-item" />)}
+          </g>;
+        })}
       </svg>
-      {rooms.map((room) => <button key={room.id} className={`plan-marker${selectedRoom?.id === room.id ? ' is-selected' : ''}`} type="button" aria-label={`Open ${room.name}, destination ${room.number}`} aria-pressed={selectedRoom?.id === room.id} style={{ left: `${room.position[0]}%`, top: `${room.position[1]}%` }} onClick={() => onSelectRoom(room)}>{room.number}</button>)}
-      <span className="plan-north" aria-hidden="true">N ↑</span>
+      {floor.rooms.map((room) => <button key={room.id} type="button" className={`plan-marker${room.id === roomId ? ' is-selected' : ''}`} style={{ left: `${((room.bounds[0] + room.bounds[2] / 2 - minX) / width) * 100}%`, top: `${((room.bounds[1] + room.bounds[3] / 2 - minZ) / depth) * 100}%` }} aria-label={`${room.number} ${room.name}`} aria-pressed={room.id === roomId} onClick={() => onSelectRoom(room)}>{room.number}</button>)}
     </div>
   );
 }
 
-export function PlanPanel({ mode, selectedFloor, selectedRoom, onSelectRoom, onBack, onExploreRoom }) {
-  const heading = mode === 'arrival' ? 'Arrival destinations' : mode === 'penthouse' ? 'Penthouse plan' : 'Residence plan';
-  const unitName = selectedFloor.unit.name;
+export function PlanPanel({ floor, collection, show2d, canShow3d, onToggle2d, onSelectRoom, onClose }) {
   return (
-    <section className="canopy-sheet plan-sheet" aria-label={heading}>
-      <div className="sheet-heading">
-        <div><p className="canopy-kicker">{mode === 'arrival' ? 'ENTRY EXPERIENCE' : `${selectedFloor.collectionId.replace('-', ' ')} · LEVEL ${selectedFloor.number}`}</p><h2>{heading}</h2></div>
-        <button className="icon-button" type="button" aria-label="Return to building view" onClick={onBack}>×</button>
-      </div>
-      <div className="plan-context"><span className="context-index">{mode === 'arrival' ? 'A' : String(selectedFloor.number).padStart(2, '0')}</span><div><strong>{mode === 'arrival' ? 'Canopy House arrival' : unitName}</strong><small>{mode === 'arrival' ? 'Illustrative entry-level destinations' : 'Illustrative home concept · no verified unit data'}</small></div></div>
-      <PlanArtwork rooms={selectedFloor.rooms} selectedRoom={selectedRoom} onSelectRoom={onSelectRoom} />
-      <div className="destination-list" aria-label="Plan destinations">
-        {selectedFloor.rooms.map((room) => <button key={room.id} className={`destination-row${selectedRoom?.id === room.id ? ' is-selected' : ''}`} type="button" aria-pressed={selectedRoom?.id === room.id} onClick={() => onSelectRoom(room)}>
-          <span className="destination-number">{room.number}</span><span><strong>{room.name}</strong><small>{room.type}</small></span><span className="destination-arrow" aria-hidden="true">↗</span>
+    <section className="sheet plan-sheet" aria-label={layouts[floor.layoutId].title}>
+      <SheetHeading kicker={`${collection.name.toUpperCase()} · FLOOR ${floor.number}`} title={layouts[floor.layoutId].title} closeLabel="Return to building view" onClose={onClose} />
+      <p className="sheet-note">{floor.unit.name} · conceptual layout, shared across similar floors</p>
+      {canShow3d && <div className="segmented" role="group" aria-label="Plan style">
+        <button type="button" aria-pressed={!show2d} onClick={() => onToggle2d(false)}>3D cutaway</button>
+        <button type="button" aria-pressed={show2d} onClick={() => onToggle2d(true)}>2D plan</button>
+      </div>}
+      {(show2d || !canShow3d) && <PlanDrawing floor={floor} onSelectRoom={onSelectRoom} />}
+      <div className="room-list">
+        {floor.rooms.map((room) => <button key={room.id} type="button" className="room-row" onClick={() => onSelectRoom(room)}>
+          <b>{room.number}</b><span><strong>{room.name}</strong><small>{room.type}</small></span><i aria-hidden="true">→</i>
         </button>)}
       </div>
-      {selectedRoom && <div className="selected-destination" role="status">
-        <p>{selectedRoom.caption}</p>
-        <button className="canopy-primary-button" type="button" onClick={onExploreRoom}>Explore {selectedRoom.name}<span aria-hidden="true">↗</span></button>
-      </div>}
-      <p className="illustrative-caption">Conceptual layout only · Not an architectural or sales plan</p>
     </section>
   );
 }
 
-export function DestinationCard({ mode, selectedFloor, room, onExplore, onClose }) {
-  return <section className="canopy-sheet destination-card" aria-label="Selected home and destination">
-    <div className="sheet-heading"><div><p className="canopy-kicker">{room.type.toUpperCase()} · DESTINATION {room.number}</p><h2>{room.name}</h2></div><button className="icon-button" type="button" aria-label="Return to plan" onClick={onClose}>×</button></div>
-    <div className="detail-scene-swatch" aria-hidden="true"><span className="swatch-window" /><span className="swatch-seat" /><span className="swatch-plant">✳</span></div>
-    <div className="detail-facts"><div><small>EXPERIENCE</small><strong>{mode === 'arrival' ? 'Arrival' : mode === 'penthouse' ? 'Penthouse' : 'Residence'}</strong></div><div><small>LEVEL</small><strong>{selectedFloor.number}</strong></div><div><small>HOME</small><strong>{selectedFloor.unit.name}</strong></div></div>
-    <p className="destination-caption">{room.caption}</p>
-    <p className="conceptual-note">Illustrative 3D room concept · no property-specific interior supplied</p>
-    <button className="canopy-primary-button" type="button" onClick={onExplore}>Walk into this room <span aria-hidden="true">↗</span></button>
-  </section>;
+export function DestinationCard({ floor, collection, room, onExplore, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => { ref.current?.querySelector('.primary')?.focus({ preventScroll: true }); }, [room.id]);
+  return (
+    <section className="sheet destination-card" aria-label={`${room.name} details`} ref={ref}>
+      <SheetHeading kicker={`${room.type.toUpperCase()} · DESTINATION ${room.number}`} title={room.name} closeLabel="Return to plan" onClose={onClose} />
+      <RoomImage room={room} className="card-image" />
+      <dl className="facts">
+        <div><dt>Home</dt><dd>{floor.unit.name}</dd></div>
+        <div><dt>Floor</dt><dd>{floor.number}</dd></div>
+        <div><dt>Collection</dt><dd>{collection.name}</dd></div>
+      </dl>
+      <p>{room.caption}</p>
+      <p className="sheet-note">Illustrative concept render. Not a real interior, unit or availability.</p>
+      <button className="primary" type="button" onClick={onExplore}>Explore this room →</button>
+    </section>
+  );
 }
 
-export function RoomToolbar({ room, rooms, selectedFloor, angle, onBack, onBuilding, onSelectRoom }) {
-  return <div className="room-toolbar" aria-label="Room-view controls">
-    <div className="room-toolbar-copy"><p className="canopy-kicker">{selectedFloor.unit.name} · LEVEL {selectedFloor.number}</p><strong>{room.name}</strong><span>{room.caption}</span></div>
-    <div className="room-toolbar-actions"><span className="angle-pill" aria-label={`Viewing angle ${angle} degrees`}>{String(angle).padStart(3, '0')}°</span><button type="button" className="room-back angle-control" aria-label="Turn room view left" onClick={() => window.dispatchEvent(new CustomEvent('viewer:rotate', { detail: 1 }))}>↶</button><button type="button" className="room-back angle-control" aria-label="Turn room view right" onClick={() => window.dispatchEvent(new CustomEvent('viewer:rotate', { detail: -1 }))}>↷</button><button type="button" className="room-back" onClick={onBack}>‹ <span>Back to plan</span></button><button type="button" className="room-back room-building" onClick={onBuilding}>⌂ <span>Building</span></button></div>
-    {rooms.length > 1 && <nav className="room-destinations" aria-label="Other room destinations">{rooms.map((destination) => <button key={destination.id} type="button" className={destination.id === room.id ? 'active' : ''} aria-current={destination.id === room.id ? 'page' : undefined} onClick={() => onSelectRoom(destination)}><span>{destination.number}</span>{destination.name}</button>)}</nav>}
-  </div>;
+export function RoomToolbar({ floor, room, heading, onSelectRoom, onBack, onBuilding }) {
+  return (
+    <div className="room-toolbar">
+      <div className="room-actions">
+        <button type="button" className="pill" onClick={onBack}>← Plan</button>
+        <span className="angle">{String(heading).padStart(3, '0')}°</span>
+        <button type="button" className="pill round" aria-label="Turn view left" onClick={() => window.dispatchEvent(new CustomEvent('viewer:rotate', { detail: -1 }))}>↶</button>
+        <button type="button" className="pill round" aria-label="Turn view right" onClick={() => window.dispatchEvent(new CustomEvent('viewer:rotate', { detail: 1 }))}>↷</button>
+        <button type="button" className="pill" onClick={onBuilding}>⌂ Building</button>
+      </div>
+      <nav className="thumbs" aria-label={`Rooms in ${floor.unit.name}`}>
+        {floor.rooms.map((item) => <button key={item.id} type="button" aria-current={item.id === room.id ? 'true' : undefined} onClick={() => onSelectRoom(item)}>
+          <RoomImage room={item} className="thumb" /><span>{item.name}</span>
+        </button>)}
+      </nav>
+    </div>
+  );
+}
+
+export function ContactDialog({ floor, collection, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => { ref.current.showModal(); }, []);
+  return (
+    <dialog className="contact" ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) ref.current.close(); }} aria-labelledby="contact-title">
+      <div>
+        <SheetHeading kicker="PROTOTYPE ACTION" title="Viewing request preview" closeLabel="Close" onClose={() => ref.current.close()} />
+        <p>This concept demo has no booking service connected. Nothing has been sent or saved.</p>
+        <p className="contact-selection"><strong>{floor.unit.name}</strong><span>{collection.name} · Floor {floor.number}</span></p>
+        <button className="primary" type="button" onClick={() => ref.current.close()}>Return to exploring</button>
+      </div>
+    </dialog>
+  );
 }
